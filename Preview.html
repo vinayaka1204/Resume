@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Preview</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f8f9fa, #dbeafe);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 70%;
+      background: #fff;
+      margin-top: 40px;
+      border: 3px solid #4f46e5;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3a8a;
+      border-bottom: 2px solid #4f46e5;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section h2 {
+      color: #374151;
+      border-left: 5px solid #4f46e5;
+      padding-left: 10px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      line-height: 1.6;
+      margin: 5px 0;
+    }
+
+    .btn-container {
+      margin: 20px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    button {
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #312e81;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="btn-container">
+    <button id="downloadBtn">Download PDF</button>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="container" id="resume">
+    <h1 id="name">Your Name</h1>
+    <div class="section">
+      <h2>Personal Details</h2>
+      <p><strong>Email:</strong> <span id="email"></span></p>
+      <p><strong>Phone:</strong> <span id="phone"></span></p>
+      <p><strong>Address:</strong> <span id="address"></span></p>
+    </div>
+
+    <div class="section">
+      <h2>Skills & Languages</h2>
+      <p id="skills"></p>
+    </div>
+
+    <div class="section">
+      <h2>Education</h2>
+      <p id="education"></p>
+    </div>
+
+    <div class="section">
+      <h2>Experience</h2>
+      <p id="experience"></p>
+    </div>
+  </div>
+
+  <!-- ✅ PDF libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const resumeElement = document.getElementById("resume");
+
+      // Load resume data
+      const resumeData = JSON.parse(localStorage.getItem("resumeData"));
+      if (resumeData) {
+        document.getElementById("name").innerText = resumeData.name || "";
+        document.getElementById("email").innerText = resumeData.email || "";
+        document.getElementById("phone").innerText = resumeData.phone || "";
+        document.getElementById("address").innerText = resumeData.address || "";
+        document.getElementById("skills").innerText = resumeData.skills || "";
+        document.getElementById("education").innerText = resumeData.education || "";
+        document.getElementById("experience").innerText = resumeData.experience || "";
+      } else {
+        alert("No resume data found. Please fill your details first!");
+        window.location.href = "./Resume.html";
+        return;
+      }
+
+      // ✅ Download PDF
+      document.getElementById("downloadBtn").addEventListener("click", async () => {
+        const { jsPDF } = window.jspdf;
+
+        // Wait for a short time to ensure rendering is complete
+        await new Promise(r => setTimeout(r, 500));
+
+        const canvas = await html2canvas(resumeElement, {
+          scale: 2,
+          useCORS: true,
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+        pdf.save(`${resumeData.name || "My_Resume"}.pdf`);
+      });
+
+      // ✅ Logout
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("loggedInUser");
+        localStorage.removeItem("resumeData");
+        window.location.href = "./index.html";
+      });
+    });
+  </script>
+</body>
+</html>
